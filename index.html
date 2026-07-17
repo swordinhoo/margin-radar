@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0d0b14">
+<title>Margin Radar</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon.svg">
+<style>
+  :root{
+    --bg:#0d0b14; --panel:#181426; --panel2:#221b33; --line:#2f2743;
+    --text:#efe9f6; --dim:#a495bf; --faint:#6f6088;
+    --gold:#f2b636; --gold-dim:rgba(242,182,54,.14);
+    --green:#22d37f; --red:#f2556a; --blue:#8a7dff;
+    --radius:14px;
+  }
+  *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+  html,body{height:100%}
+  body{background:var(--bg);color:var(--text);font:15px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;padding-bottom:40px}
+  button{font:inherit;color:inherit;background:none;border:none;cursor:pointer}
+  header{position:sticky;top:0;z-index:20;background:rgba(13,11,20,.93);backdrop-filter:blur(8px);border-bottom:1px solid var(--line);padding:calc(12px + env(safe-area-inset-top)) 14px 10px}
+  .hrow{display:flex;align-items:center;justify-content:space-between;gap:8px}
+  h1{font-size:18px;letter-spacing:.3px}
+  h1 .a{color:var(--gold)}
+  .sub{font-size:11px;color:var(--faint);margin-top:2px}
+  #refresh{font-size:18px;padding:6px 10px;border-radius:10px;background:var(--panel);border:1px solid var(--line)}
+  .chips{display:flex;gap:6px;overflow-x:auto;padding:9px 0 2px;scrollbar-width:none}
+  .chips::-webkit-scrollbar{display:none}
+  .chip{flex:0 0 auto;padding:5px 12px;border-radius:999px;font-size:12.5px;background:var(--panel);border:1px solid var(--line);color:var(--dim);white-space:nowrap}
+  .chip.on{background:var(--gold-dim);border-color:var(--gold);color:var(--gold)}
+  main{padding:12px;max-width:680px;margin:0 auto}
+  .note{font-size:11.5px;color:var(--faint);line-height:1.45;margin:2px 2px 12px}
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:13px 15px;margin-bottom:10px}
+  .siterow{display:flex;align-items:center;gap:12px}
+  .rank{font-size:13px;color:var(--faint);width:20px;text-align:center;flex:0 0 auto}
+  .sitemain{flex:1;min-width:0}
+  .sitename{font-weight:650;font-size:15px}
+  .sitemeta{font-size:11.5px;color:var(--dim);margin-top:2px}
+  .est{color:var(--gold);font-size:10px;border:1px solid var(--gold);border-radius:5px;padding:0 5px;margin-left:6px;vertical-align:1px}
+  .exact{color:var(--green);font-size:10px;border:1px solid var(--green);border-radius:5px;padding:0 5px;margin-left:6px;vertical-align:1px}
+  .marginbig{flex:0 0 auto;text-align:right}
+  .marginbig .m{font-size:20px;font-weight:750}
+  .marginbig .l{font-size:10px;color:var(--faint);text-transform:uppercase;letter-spacing:.5px}
+  .bar{height:6px;border-radius:4px;background:var(--panel2);overflow:hidden;margin-top:9px;display:flex}
+  .bar .pay{background:var(--red)}
+  .bar .keep{background:var(--green)}
+  .barleg{display:flex;justify-content:space-between;font-size:11px;color:var(--dim);margin-top:4px}
+  .m-hi{color:var(--green)} .m-mid{color:var(--gold)} .m-lo{color:var(--red)}
+
+  #sheet{position:fixed;inset:0;z-index:40;background:var(--bg);overflow-y:auto;display:none}
+  #sheet.open{display:block}
+  .shead{position:sticky;top:0;background:rgba(13,11,20,.95);backdrop-filter:blur(8px);border-bottom:1px solid var(--line);padding:calc(12px + env(safe-area-inset-top)) 14px 11px;display:flex;align-items:center;gap:10px}
+  .shead button{font-size:22px;color:var(--dim)}
+  .shead .t{font-size:16px;font-weight:650}
+  .section{margin:13px 12px 0;max-width:656px}
+  @media(min-width:680px){.section{margin-left:auto;margin-right:auto}}
+  .compcard{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:12px 14px;margin-bottom:9px}
+  .compcard .th{display:flex;justify-content:space-between;gap:10px;align-items:flex-start}
+  .compcard .cn{font-weight:600;font-size:14px;line-height:1.3}
+  .compcard .mm{font-size:17px;font-weight:750;flex:0 0 auto}
+  .kv{display:flex;flex-wrap:wrap;gap:6px;margin-top:9px}
+  .kv span{font-size:11.5px;background:var(--panel2);border-radius:8px;padding:3px 9px;color:var(--dim)}
+  .kv b{color:var(--text);font-weight:600}
+  .tiers{margin-top:10px;border-top:1px solid var(--line);padding-top:8px}
+  .tiers .th2{font-size:11px;text-transform:uppercase;letter-spacing:.7px;color:var(--faint);margin-bottom:5px}
+  .tier{display:flex;justify-content:space-between;font-size:12.5px;padding:2px 0;color:var(--dim)}
+  .tier b{color:var(--text)}
+  #gate{position:fixed;inset:0;z-index:100;background:var(--bg);display:flex;align-items:center;justify-content:center}
+  #gate .box{width:min(320px,86vw);text-align:center}
+  #gate h2{font-size:18px;margin-bottom:4px}
+  #gate p{color:var(--faint);font-size:12.5px;margin-bottom:16px}
+  #gate input{width:100%;background:var(--panel2);border:1px solid var(--line);color:var(--text);border-radius:10px;padding:10px 12px;font-size:16px}
+  #gate .err{color:var(--red);font-size:12.5px;margin-top:10px;min-height:16px}
+  .btn{display:block;width:100%;text-align:center;padding:12px;border-radius:12px;font-weight:700;font-size:14.5px;margin-top:10px;background:var(--gold);color:#2a1e00}
+  .hidden{display:none!important}
+</style>
+</head>
+<body>
+
+<div id="gate">
+  <div class="box">
+    <div style="font-size:40px;margin-bottom:10px">📊</div>
+    <h2>Margin Radar</h2>
+    <p>Private — enter PIN</p>
+    <input type="password" id="pin" inputmode="numeric" autocomplete="off" placeholder="PIN">
+    <button class="btn" id="pinBtn">Unlock</button>
+    <div class="err" id="pinErr"></div>
+  </div>
+</div>
+
+<div id="app" class="hidden">
+  <header>
+    <div class="hrow">
+      <div><h1>Margin <span class="a">Radar</span></h1><div class="sub" id="sub">loading…</div></div>
+      <button id="refresh">↻</button>
+    </div>
+    <div class="chips" id="sortChips"></div>
+  </header>
+  <main id="list"></main>
+</div>
+
+<div id="sheet"></div>
+
+<script>
+'use strict';
+const PIN='2630';
+const DATA_URL='https://swordinhoo.github.io/comp-tracker/data/comps.json';
+
+const gbp=(n)=> n==null?'—':'£'+Math.round(n).toLocaleString('en-GB');
+const gbp2=(n)=> n==null?'—':'£'+Number(n).toLocaleString('en-GB',{minimumFractionDigits:2,maximumFractionDigits:2});
+const pctf=(n)=> n==null?'—':(n*100).toFixed(1)+'%';
+
+let DATA=null, sortBy='margin';
+const SORTS=[['margin','Biggest margin'],['rtp','Most generous'],['pool','Prize pool'],['comps','Most comps']];
+
+/* ---- margin model ---- */
+function compMargin(c){
+  const price=c.price||0, tot=c.totalTickets||0;
+  const revenue=(c.structure&&c.structure.selloutRevenue)||price*tot;
+  if(!revenue) return null;
+  const iwPool=(c.structure&&c.structure.iwPoolValue) ?? (c.instantWins&&c.instantWins.totalValue) ?? 0;
+  const endPrize=(c.structure&&c.structure.endPrizeValue) ?? ((c.endPrize&&(c.endPrize.cashValue??c.endPrize.value))||0);
+  const payout=iwPool+endPrize;
+  // Exact sites publish their own RTP — trust it over our recompute.
+  let rtp;
+  const st=c.structure||{};
+  if(st.exact && (st.rtpWithEnd!=null || st.rtpIwOnly!=null)) rtp=(st.rtpWithEnd??st.rtpIwOnly)/100;
+  else rtp=payout/revenue;
+  return {revenue,iwPool,endPrize,payout,rtp,margin:1-rtp,exact:!!st.exact};
+}
+function marginClass(m){return m>=0.4?'m-hi':m>=0.25?'m-mid':'m-lo'}
+
+function siteStats(){
+  const sites=(DATA.sites||[]).map(s=>({...s}));
+  const byKey={};
+  for(const s of sites) byKey[s.key]={...s,comps:[],margins:[],pool:0,revenue:0,anyExact:false};
+  for(const c of DATA.comps||[]){
+    const g=byKey[c.siteKey]; if(!g) continue;
+    const m=compMargin(c); if(!m) continue;
+    g.comps.push({c,m}); g.margins.push(m.margin); g.pool+=m.payout; g.revenue+=m.revenue; if(m.exact)g.anyExact=true;
+  }
+  let arr=Object.values(byKey).filter(g=>g.comps.length);
+  for(const g of arr){ g.avgMargin=g.margins.reduce((a,b)=>a+b,0)/g.margins.length; g.avgRtp=1-g.avgMargin; }
+  const s={margin:(a,b)=>b.avgMargin-a.avgMargin,rtp:(a,b)=>a.avgMargin-b.avgMargin,pool:(a,b)=>b.pool-a.pool,comps:(a,b)=>b.comps.length-a.comps.length};
+  return arr.sort(s[sortBy]||s.margin);
+}
+
+function render(){
+  document.getElementById('sub').textContent = DATA.sample?'sample data':'from tracker · '+new Date(DATA.updatedAt).toLocaleString('en-GB',{weekday:'short',hour:'2-digit',minute:'2-digit'});
+  document.getElementById('sortChips').innerHTML=SORTS.map(([k,l])=>`<button class="chip ${sortBy===k?'on':''}" data-sort="${k}">${l}</button>`).join('');
+  const sites=siteStats();
+  const list=document.getElementById('list');
+  list.innerHTML=`<div class="note">Operator <b>margin</b> = share of ticket revenue they keep if a comp sells out (the rest is paid out in prizes + instant wins). Green sites keep the most. Carley &amp; Red Lemon X are exact (their own figures); the rest are estimated from scraped prizes, and small site-credit wins are valued at face, so real margins run a touch higher.</div>`
+   + sites.map((g,i)=>{
+    const mc=marginClass(g.avgMargin), pay=1-g.avgMargin;
+    return `<div class="card" data-site="${g.key}">
+      <div class="siterow">
+        <div class="rank">${i+1}</div>
+        <div class="sitemain">
+          <div class="sitename">${g.name}${g.anyExact?'<span class="exact">exact</span>':'<span class="est">est</span>'}</div>
+          <div class="sitemeta">${g.comps.length} comps · pool ${gbp(g.pool)} of ${gbp(g.revenue)} at sellout</div>
+        </div>
+        <div class="marginbig"><div class="m ${mc}">${(g.avgMargin*100).toFixed(0)}%</div><div class="l">keeps</div></div>
+      </div>
+      <div class="bar"><div class="pay" style="width:${(pay*100).toFixed(1)}%"></div><div class="keep" style="width:${(g.avgMargin*100).toFixed(1)}%"></div></div>
+      <div class="barleg"><span>pays out ${(pay*100).toFixed(0)}%</span><span>keeps ${(g.avgMargin*100).toFixed(0)}%</span></div>
+    </div>`;
+  }).join('');
+}
+
+function openSite(key){
+  const g=siteStats().find(x=>x.key===key); if(!g) return;
+  const comps=g.comps.slice().sort((a,b)=>b.m.margin-a.m.margin);
+  const sheet=document.getElementById('sheet');
+  sheet.innerHTML=`<div class="shead"><button id="close">‹</button><div class="t">${g.name} — ${(g.avgMargin*100).toFixed(0)}% avg margin</div></div>
+  <div class="section">
+    <div class="note">Each comp: prize pool vs ticket revenue at full sellout, and the instant-win structure the operator built.</div>
+    ${comps.map(({c,m})=>{
+      const tiers=(c.instantWins&&c.instantWins.prizes)||[];
+      const tsorted=tiers.slice().filter(t=>t&&t.value>0).sort((a,b)=>b.value-a.value).slice(0,14);
+      const mainP=(c.endPrize&&(c.endPrize.cashValue??c.endPrize.value))||0;
+      return `<div class="compcard">
+        <div class="th"><div class="cn">${esc(c.title)}</div><div class="mm ${marginClass(m.margin)}">${(m.margin*100).toFixed(0)}%</div></div>
+        <div class="kv">
+          <span>Revenue <b>${gbp(m.revenue)}</b></span>
+          <span>Prize pool <b>${gbp(m.payout)}</b></span>
+          <span>Pays out <b>${pctf(m.rtp)}</b></span>
+          ${mainP?`<span>Main prize <b>${gbp(mainP)}</b></span>`:''}
+          <span>${(c.totalTickets||0).toLocaleString()} × ${gbp2(c.price)}</span>
+          ${m.exact?'<span style="color:var(--green)">exact</span>':'<span style="color:var(--gold)">est</span>'}
+        </div>
+        ${tsorted_len(tsorted)?`<div class="tiers"><div class="th2">Instant win structure</div>
+          ${tsorted.map(t=>`<div class="tier"><span>${gbp2(t.value)} ${t.qty>1?'× '+t.qty:''}</span><b>${gbp(t.value*(t.qty||1))}</b></div>`).join('')}
+        </div>`:''}
+      </div>`;
+    }).join('')}
+  </div>`;
+  sheet.classList.add('open');
+  document.getElementById('close').onclick=()=>sheet.classList.remove('open');
+}
+function tsorted_len(a){return a&&a.length}
+function esc(s){return String(s).replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]))}
+
+document.addEventListener('click',(e)=>{
+  const so=e.target.closest('[data-sort]'); if(so){sortBy=so.dataset.sort;render();return;}
+  const si=e.target.closest('[data-site]'); if(si){openSite(si.dataset.site);return;}
+});
+document.getElementById('refresh').addEventListener('click',load);
+
+async function load(){
+  const btn=document.getElementById('refresh'); btn.textContent='…';
+  try{const r=await fetch(DATA_URL+'?t='+Date.now(),{cache:'no-store'});DATA=await r.json();}
+  catch(e){document.getElementById('sub').textContent='could not load tracker data';btn.textContent='↻';return;}
+  btn.textContent='↻'; render();
+}
+
+function unlock(){document.getElementById('gate').classList.add('hidden');document.getElementById('app').classList.remove('hidden');load();}
+document.getElementById('pinBtn').addEventListener('click',tryPin);
+document.getElementById('pin').addEventListener('keydown',e=>{if(e.key==='Enter')tryPin()});
+function tryPin(){if(document.getElementById('pin').value===PIN){localStorage.setItem('mr-auth','1');unlock();}else{document.getElementById('pinErr').textContent='Wrong PIN';}}
+if(localStorage.getItem('mr-auth')==='1')unlock();
+
+if('serviceWorker'in navigator&&location.protocol==='https:')navigator.serviceWorker.register('service-worker.js').catch(()=>{});
+</script>
+</body>
+</html>

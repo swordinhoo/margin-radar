@@ -1,0 +1,13 @@
+{
+  "name": "Margin Radar",
+  "short_name": "Margins",
+  "description": "Operator payout structures and target margins",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#0d0b14",
+  "theme_color": "#0d0b14",
+  "icons": [
+    { "src": "icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }
+  ]
+}
